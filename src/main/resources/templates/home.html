@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Financeiro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #212529; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { height: 100vh; width: 260px; position: fixed; top: 0; left: 0; background-color: #000000; padding-top: 20px; border-right: 1px solid #333; }
+        .sidebar h3 { color: #fff; text-align: center; margin-bottom: 30px; font-weight: bold; }
+        .sidebar button { width: 100%; padding: 15px 20px; background: none; border: none; color: #aaa; text-align: left; font-size: 16px; transition: 0.3s; }
+        .sidebar button:hover, .sidebar button.active { background-color: #0d6efd; color: white; }
+        .content { margin-left: 260px; padding: 40px; }
+        .section-painel { display: none; } /* Esconde todas as seções */
+        .section-painel.ativo { display: block; animation: fadeIn 0.6s; }
+        
+        /* Cards Customizados */
+        .card-dark { background-color: #2c3034; border: 1px solid #444; border-radius: 10px; padding: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .form-control, .form-select { background-color: #212529; border: 1px solid #444; color: #fff; }
+        .form-control:focus, .form-select:focus { background-color: #212529; color: #fff; border-color: #0d6efd; box-shadow: none; }
+        
+        table { color: #ddd !important; }
+        .table-head-custom { background-color: #0d6efd !important; color: white; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h3>FINAN SYS</h3>
+        <button class="menu-btn active" onclick="abrirPainel('cli')">🏢 Gestão Clientes</button>
+        <button class="menu-btn" onclick="abrirPainel('usu')">👨‍💻 Gestão Usuários</button>
+        <button class="menu-btn" onclick="abrirPainel('orc')">💰 Projetos & Custos</button>
+        <button class="menu-btn" onclick="abrirPainel('rel')">📈 Relatórios</button>
+    </div>
+
+    <div class="content">
+
+        <div id="painel-cli" class="section-painel ativo">
+            <h2 class="mb-4">Clientes Corporativos</h2>
+            <div class="card-dark mb-4">
+                <form th:action="@{/app/clientes/save}" th:object="${formCliente}" method="post">
+                    <input type="hidden" id="idCliente" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label>Razão Social / Nome:</label>
+                            <input type="text" id="nomeCliente" th:field="*{nomeCompleto}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Documento (CPF/CNPJ):</label>
+                            <input type="text" id="docCliente" th:field="*{documentoPessoal}" class="form-control" required>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="button" class="btn btn-outline-light me-2" onclick="limparCliente()">Novo</button>
+                            <button type="submit" class="btn btn-primary">Salvar Registro</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <table class="table table-dark table-hover">
+                <thead><tr class="table-head-custom"><th>ID</th><th>Cliente</th><th>Documento</th><th>Opções</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${listaClientes}">
+                        <td th:text="${c.id}"></td>
+                        <td th:text="${c.nomeCompleto}"></td>
+                        <td th:text="${c.documentoPessoal}"></td>
+                        <td>
+                            <button class="btn btn-sm btn-info" 
+                                    th:data-id="${c.id}"
+                                    th:data-nome="${c.nomeCompleto}"
+                                    th:data-doc="${c.documentoPessoal}"
+                                    onclick="editarCliente(this.getAttribute('data-id'), this.getAttribute('data-nome'), this.getAttribute('data-doc'))">
+                                Editar
+                            </button>
+                            <a th:href="@{/app/clientes/del/{id}(id=${c.id})}" class="btn btn-sm btn-danger">Excluir</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="painel-usu" class="section-painel">
+            <h2 class="mb-4">Controle de Acesso</h2>
+            <div class="card-dark mb-4">
+                <form th:action="@{/app/usuarios/save}" th:object="${formUsuario}" method="post">
+                    <input type="hidden" id="idUsuario" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label>Login:</label>
+                            <input type="text" id="loginUsu" th:field="*{loginAcesso}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label>RG:</label>
+                            <input type="text" id="rgUsu" th:field="*{registroGeral}" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label>CPF:</label>
+                            <input type="text" id="cpfUsu" th:field="*{cadastroPessoa}" class="form-control">
+                        </div>
+                        <div class="col-md-12">
+                            <label>Filiação:</label>
+                            <input type="text" id="maeUsu" th:field="*{filiacao}" class="form-control">
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="button" class="btn btn-outline-light me-2" onclick="limparUsuario()">Novo</button>
+                            <button type="submit" class="btn btn-success">Salvar Usuário</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <table class="table table-dark table-striped">
+                <thead><tr class="table-head-custom"><th>Login</th><th>RG</th><th>CPF</th><th>Ações</th></tr></thead>
+                <tbody>
+                    <tr th:each="u : ${listaUsuarios}">
+                        <td th:text="${u.loginAcesso}"></td>
+                        <td th:text="${u.registroGeral}"></td>
+                        <td th:text="${u.cadastroPessoa}"></td>
+                        <td>
+                            <button class="btn btn-sm btn-info" 
+                                    th:data-id="${u.id}"
+                                    th:data-login="${u.loginAcesso}"
+                                    th:data-rg="${u.registroGeral}"
+                                    th:data-cpf="${u.cadastroPessoa}"
+                                    th:data-mae="${u.filiacao}"
+                                    onclick="editarUsuario(this.getAttribute('data-id'), this.getAttribute('data-login'), this.getAttribute('data-rg'), this.getAttribute('data-cpf'), this.getAttribute('data-mae'))">
+                                Editar
+                            </button>
+                            <a th:href="@{/app/usuarios/del/{id}(id=${u.id})}" class="btn btn-sm btn-danger">Excluir</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="painel-orc" class="section-painel">
+            <h2 class="mb-4">Lançamento de Projetos</h2>
+            <div class="card-dark mb-4">
+                <form th:action="@{/app/orcamentos/save}" th:object="${formOrcamento}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label>Título do Projeto:</label>
+                            <input type="text" th:field="*{tituloProjeto}" class="form-control" placeholder="Ex: Reforma TI" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Custo Previsto (R$):</label>
+                            <input type="number" step="0.01" th:field="*{custoEstimado}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label>Data de Lançamento:</label>
+                            <input type="date" th:field="*{dataLancamento}" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Cliente Vinculado:</label>
+                            <select th:field="*{cliente}" class="form-select">
+                                <option value="">-- Selecione um Cliente --</option>
+                                <option th:each="cli : ${listaClientes}" th:value="${cli.id}" th:text="${cli.nomeCompleto}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Usuário Responsável:</label>
+                            <select th:field="*{usuario}" class="form-select">
+                                <option value="">-- Selecione um Usuário --</option>
+                                <option th:each="usu : ${listaUsuarios}" th:value="${usu.id}" th:text="${usu.loginAcesso}"></option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-warning w-100 fw-bold">Registrar Projeto</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <table class="table table-bordered border-secondary text-white">
+                <thead><tr><th>Data</th><th>Projeto</th><th>Cliente</th><th>Responsável</th><th>Custo</th></tr></thead>
+                <tbody>
+                    <tr th:each="o : ${listaOrcamentos}">
+                        <td th:text="${o.dataLancamento}"></td>
+                        <td th:text="${o.tituloProjeto}"></td>
+                        <td th:text="${o.cliente != null} ? ${o.cliente.nomeCompleto} : 'N/A'"></td>
+                        <td th:text="${o.usuario != null} ? ${o.usuario.loginAcesso} : 'N/A'"></td>
+                        <td th:text="'R$ ' + ${o.custoEstimado}" class="text-warning fw-bold"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="painel-rel" class="section-painel">
+            <h2 class="mb-4">Inteligência de Dados</h2>
+            <div class="card-dark">
+                <div class="row g-3">
+                    <div class="col-md-6 border-end border-secondary">
+                        <h5>Filtrar por Data</h5>
+                        <div class="input-group mb-3">
+                            <input type="date" id="dtInicio" class="form-control">
+                            <input type="date" id="dtFim" class="form-control">
+                            <button class="btn btn-primary" onclick="buscarDados('datas')">Buscar</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Filtrar por Custo</h5>
+                        <div class="input-group mb-3">
+                            <input type="number" id="vMin" class="form-control" placeholder="Min">
+                            <input type="number" id="vMax" class="form-control" placeholder="Max">
+                            <button class="btn btn-primary" onclick="buscarDados('valores')">Buscar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <table class="table table-dark table-striped">
+                        <thead><tr><th>Projeto</th><th>Data</th><th>Valor</th></tr></thead>
+                        <tbody id="tbRelatorio">
+                            <tr><td colspan="3" class="text-center text-muted">Aguardando filtro...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Função para alternar o Menu Lateral
+        function abrirPainel(nome) {
+            // Esconde todos
+            document.querySelectorAll('.section-painel').forEach(el => el.classList.remove('ativo'));
+            document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active'));
+            
+            // Mostra o selecionado
+            document.getElementById('painel-' + nome).classList.add('ativo');
+            
+            // Ativa o botão no menu
+            event.target.classList.add('active');
+        }
+
+        // Preencher Edição Cliente
+        function editarCliente(id, nome, doc) {
+            document.getElementById('idCliente').value = id;
+            document.getElementById('nomeCliente').value = nome;
+            document.getElementById('docCliente').value = doc;
+            window.scrollTo(0,0);
+        }
+        function limparCliente() {
+            document.getElementById('idCliente').value = '';
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('docCliente').value = '';
+        }
+
+        // Preencher Edição Usuário
+        function editarUsuario(id, login, rg, cpf, mae) {
+            document.getElementById('idUsuario').value = id;
+            document.getElementById('loginUsu').value = login;
+            document.getElementById('rgUsu').value = rg;
+            document.getElementById('cpfUsu').value = cpf;
+            document.getElementById('maeUsu').value = mae;
+            window.scrollTo(0,0);
+        }
+        function limparUsuario() {
+            document.getElementById('idUsuario').value = '';
+            document.getElementById('loginUsu').value = '';
+            document.getElementById('rgUsu').value = '';
+            document.getElementById('cpfUsu').value = '';
+            document.getElementById('maeUsu').value = '';
+        }
+
+        // Busca de Relatório Assíncrona (AJAX)
+        function buscarDados(tipo) {
+            let url = '';
+            const tbody = document.getElementById('tbRelatorio');
+            tbody.innerHTML = '<tr><td colspan="3">Carregando...</td></tr>';
+
+            if(tipo === 'datas') {
+                const i = document.getElementById('dtInicio').value;
+                const f = document.getElementById('dtFim').value;
+                if(!i || !f) { alert("Preencha as duas datas!"); return; }
+                url = `/api/relatorios/datas?inicio=${i}&fim=${f}`;
+            } else {
+                const min = document.getElementById('vMin').value;
+                const max = document.getElementById('vMax').value;
+                if(!min || !max) { alert("Preencha os valores!"); return; }
+                url = `/api/relatorios/valores?min=${min}&max=${max}`;
+            }
+
+            fetch(url)
+                .then(res => res.json())
+                .then(dados => {
+                    tbody.innerHTML = '';
+                    if(dados.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="3" class="text-warning">Nada encontrado.</td></tr>';
+                        return;
+                    }
+                    dados.forEach(item => {
+                        let linha = `<tr>
+                            <td>${item.tituloProjeto}</td>
+                            <td>${item.dataLancamento}</td>
+                            <td class="text-success">R$ ${item.custoEstimado}</td>
+                        </tr>`;
+                        tbody.innerHTML += linha;
+                    });
+                })
+                .catch(err => {
+                    console.error(err);
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-danger">Erro na busca.</td></tr>';
+                });
+        }
+    </script>
+</body>
+</html>

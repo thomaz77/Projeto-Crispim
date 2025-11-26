@@ -1,75 +1,30 @@
 package com.finan.orcamento.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.jetbrains.annotations.NotNull;
-
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
 
 @Entity
-@Table(name="usuario")
+@Table(name = "tb_usuario_sistema")
 public class UsuarioModel implements Serializable {
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
-    @Column(name="nome_usuario")
-    private String nomeUsuario;
+    private String loginAcesso; // antigo nomeUsuario
+    private String registroGeral; // antigo rg
+    private String cadastroPessoa; // antigo cpf
+    private String filiacao; // antigo nomeMae
 
-    @JsonIgnore
-    @OneToMany(mappedBy = "id")
-    private List<OrcamentoModel> orcamentos = new ArrayList<>();
-
-    public UsuarioModel(){}
-
-    public UsuarioModel(Long id, String nomeUsuario, List<OrcamentoModel> orcamentos) {
-        this.id = id;
-        this.nomeUsuario = nomeUsuario;
-        this.orcamentos = orcamentos;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getNomeUsuario() {
-        return nomeUsuario;
-    }
-
-    public void setNomeUsuario(String nomeUsuario) {
-        this.nomeUsuario = nomeUsuario;
-    }
-
-    public List<OrcamentoModel> getOrcamentos() {
-        return orcamentos;
-    }
-
-    public void setOrcamentos(List<OrcamentoModel> orcamentos) {
-        this.orcamentos = orcamentos;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        UsuarioModel that = (UsuarioModel) o;
-        return Objects.equals(id, that.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
-    }
+    // Getters e Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getLoginAcesso() { return loginAcesso; }
+    public void setLoginAcesso(String loginAcesso) { this.loginAcesso = loginAcesso; }
+    public String getRegistroGeral() { return registroGeral; }
+    public void setRegistroGeral(String registroGeral) { this.registroGeral = registroGeral; }
+    public String getCadastroPessoa() { return cadastroPessoa; }
+    public void setCadastroPessoa(String cadastroPessoa) { this.cadastroPessoa = cadastroPessoa; }
+    public String getFiliacao() { return filiacao; }
+    public void setFiliacao(String filiacao) { this.filiacao = filiacao; }
 }
